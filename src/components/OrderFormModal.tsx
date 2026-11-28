@@ -114,21 +114,21 @@ export function OrderFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-50 bg-stone-950/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="order-modal-title"
     >
-      <div className="bg-white w-full sm:max-w-lg rounded-t-xl sm:rounded-xl border border-slate-200 max-h-[92vh] flex flex-col">
-        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-          <h2 id="order-modal-title" className="text-base font-semibold text-slate-900">
+      <div className="bg-white w-full sm:max-w-lg rounded-t-xl sm:rounded-xl border border-stone-200 max-h-[92vh] flex flex-col">
+        <div className="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+          <h2 id="order-modal-title" className="text-base font-semibold text-stone-900">
             {editingOrder ? 'Ubah Data Pesanan' : 'Tambah Pesanan Baru'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup form pesanan"
-            className="p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100 cursor-pointer"
+            className="p-2 text-stone-500 hover:text-stone-900 rounded-lg hover:bg-stone-100 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -136,7 +136,7 @@ export function OrderFormModal({
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto" noValidate>
           <div>
-            <label htmlFor="order-customer" className="block text-sm font-medium text-slate-700 mb-1">
+            <label htmlFor="order-customer" className="block text-sm font-medium text-stone-700 mb-1">
               Nama Pelanggan / Warung <span className="text-red-600">*</span>
             </label>
             <input
@@ -148,8 +148,8 @@ export function OrderFormModal({
                 if (errors.customerName) setErrors((prev) => ({ ...prev, customerName: undefined }));
               }}
               placeholder="Contoh: Ibu Sari / Warung Mpok Lilis"
-              className={`w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-teal-700/20 ${
-                errors.customerName ? 'border-red-500 focus:border-red-600' : 'border-slate-300 focus:border-teal-700'
+              className={`w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-rose-700/20 ${
+                errors.customerName ? 'border-red-500 focus:border-red-600' : 'border-stone-300 focus:border-rose-700'
               }`}
             />
             {errors.customerName && (
@@ -159,14 +159,14 @@ export function OrderFormModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="order-source" className="block text-sm font-medium text-slate-700 mb-1">
+              <label htmlFor="order-source" className="block text-sm font-medium text-stone-700 mb-1">
                 Sumber Pesanan
               </label>
               <select
                 id="order-source"
                 value={source}
                 onChange={(e) => setSource(e.target.value as OrderSource)}
-                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/20"
+                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-stone-300 bg-white focus:outline-none focus:border-rose-700 focus:ring-2 focus:ring-rose-700/20"
               >
                 <option value="WhatsApp">WhatsApp</option>
                 <option value="Datang Langsung">Datang Langsung</option>
@@ -175,14 +175,14 @@ export function OrderFormModal({
             </div>
 
             <div>
-              <label htmlFor="order-status" className="block text-sm font-medium text-slate-700 mb-1">
+              <label htmlFor="order-status" className="block text-sm font-medium text-stone-700 mb-1">
                 Status Pengerjaan
               </label>
               <select
                 id="order-status"
                 value={status}
                 onChange={(e) => setStatus(e.target.value as OrderStatus)}
-                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/20"
+                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-stone-300 bg-white focus:outline-none focus:border-rose-700 focus:ring-2 focus:ring-rose-700/20"
               >
                 <option value="Menunggu">Menunggu</option>
                 <option value="Diproses">Diproses</option>
@@ -193,7 +193,7 @@ export function OrderFormModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2">
-              <label htmlFor="order-recipe" className="block text-sm font-medium text-slate-700 mb-1">
+              <label htmlFor="order-recipe" className="block text-sm font-medium text-stone-700 mb-1">
                 Jenis Kue <span className="text-red-600">*</span>
               </label>
               <select
@@ -203,8 +203,8 @@ export function OrderFormModal({
                   setRecipeId(e.target.value);
                   if (errors.cakeName) setErrors((prev) => ({ ...prev, cakeName: undefined }));
                 }}
-                className={`w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-teal-700/20 ${
-                  errors.cakeName ? 'border-red-500' : 'border-slate-300 focus:border-teal-700'
+                className={`w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-rose-700/20 ${
+                  errors.cakeName ? 'border-red-500' : 'border-stone-300 focus:border-rose-700'
                 }`}
               >
                 {recipes.map((recipe) => (
@@ -217,7 +217,7 @@ export function OrderFormModal({
             </div>
 
             <div>
-              <label htmlFor="order-qty" className="block text-sm font-medium text-slate-700 mb-1">
+              <label htmlFor="order-qty" className="block text-sm font-medium text-stone-700 mb-1">
                 Jumlah (pcs) <span className="text-red-600">*</span>
               </label>
               <input
@@ -229,8 +229,8 @@ export function OrderFormModal({
                   setQuantity(e.target.value);
                   if (errors.quantity) setErrors((prev) => ({ ...prev, quantity: undefined }));
                 }}
-                className={`w-full px-3.5 py-2.5 text-sm font-mono tabular-nums rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-teal-700/20 ${
-                  errors.quantity ? 'border-red-500' : 'border-slate-300 focus:border-teal-700'
+                className={`w-full px-3.5 py-2.5 text-sm font-mono tabular-nums rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-rose-700/20 ${
+                  errors.quantity ? 'border-red-500' : 'border-stone-300 focus:border-rose-700'
                 }`}
               />
               {errors.quantity && <p className="mt-1 text-xs text-red-600">{errors.quantity}</p>}
@@ -239,7 +239,7 @@ export function OrderFormModal({
 
           {isCustomCake && (
             <div>
-              <label htmlFor="order-custom-cake" className="block text-sm font-medium text-slate-700 mb-1">
+              <label htmlFor="order-custom-cake" className="block text-sm font-medium text-stone-700 mb-1">
                 Nama Kue Lainnya <span className="text-red-600">*</span>
               </label>
               <input
@@ -251,8 +251,8 @@ export function OrderFormModal({
                   if (errors.cakeName) setErrors((prev) => ({ ...prev, cakeName: undefined }));
                 }}
                 placeholder="Contoh: Lemper Ayam / Risoles Mayo"
-                className={`w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-teal-700/20 ${
-                  errors.cakeName ? 'border-red-500' : 'border-slate-300 focus:border-teal-700'
+                className={`w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-rose-700/20 ${
+                  errors.cakeName ? 'border-red-500' : 'border-stone-300 focus:border-rose-700'
                 }`}
               />
               <p className="mt-1 text-xs text-amber-700">
@@ -264,7 +264,7 @@ export function OrderFormModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="order-date" className="block text-sm font-medium text-slate-700 mb-1">
+              <label htmlFor="order-date" className="block text-sm font-medium text-stone-700 mb-1">
                 Tanggal Serah / Antar <span className="text-red-600">*</span>
               </label>
               <input
@@ -275,8 +275,8 @@ export function OrderFormModal({
                   setDeliveryDate(e.target.value);
                   if (errors.deliveryDate) setErrors((prev) => ({ ...prev, deliveryDate: undefined }));
                 }}
-                className={`w-full px-3.5 py-2.5 text-sm font-mono tabular-nums rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-teal-700/20 ${
-                  errors.deliveryDate ? 'border-red-500' : 'border-slate-300 focus:border-teal-700'
+                className={`w-full px-3.5 py-2.5 text-sm font-mono tabular-nums rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-rose-700/20 ${
+                  errors.deliveryDate ? 'border-red-500' : 'border-stone-300 focus:border-rose-700'
                 }`}
               />
               {errors.deliveryDate && (
@@ -285,7 +285,7 @@ export function OrderFormModal({
             </div>
 
             <div>
-              <label htmlFor="order-time" className="block text-sm font-medium text-slate-700 mb-1">
+              <label htmlFor="order-time" className="block text-sm font-medium text-stone-700 mb-1">
                 Jam Serah / Antar <span className="text-red-600">*</span>
               </label>
               <input
@@ -296,8 +296,8 @@ export function OrderFormModal({
                   setDeliveryTime(e.target.value);
                   if (errors.deliveryTime) setErrors((prev) => ({ ...prev, deliveryTime: undefined }));
                 }}
-                className={`w-full px-3.5 py-2.5 text-sm font-mono tabular-nums rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-teal-700/20 ${
-                  errors.deliveryTime ? 'border-red-500' : 'border-slate-300 focus:border-teal-700'
+                className={`w-full px-3.5 py-2.5 text-sm font-mono tabular-nums rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-rose-700/20 ${
+                  errors.deliveryTime ? 'border-red-500' : 'border-stone-300 focus:border-rose-700'
                 }`}
               />
               {errors.deliveryTime && (
@@ -307,7 +307,7 @@ export function OrderFormModal({
           </div>
 
           <div>
-            <label htmlFor="order-note" className="block text-sm font-medium text-slate-700 mb-1">
+            <label htmlFor="order-note" className="block text-sm font-medium text-stone-700 mb-1">
               Catatan Pengambilan / Pesanan (Opsional)
             </label>
             <textarea
@@ -316,21 +316,21 @@ export function OrderFormModal({
               value={contactOrNote}
               onChange={(e) => setContactOrNote(e.target.value)}
               placeholder="Contoh: Diantar ke rumah / diambil jam 10 pagi / tanpa kismis"
-              className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/20"
+              className="w-full px-3.5 py-2 text-sm rounded-lg border border-stone-300 bg-white focus:outline-none focus:border-rose-700 focus:ring-2 focus:ring-rose-700/20"
             />
           </div>
 
-          <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-200">
+          <div className="pt-2 flex items-center justify-end gap-3 border-t border-stone-200">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+              className="px-4 py-2.5 text-sm font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 rounded-lg transition-colors cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="px-5 py-2.5 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors cursor-pointer"
+              className="px-5 py-2.5 text-sm font-medium text-white bg-rose-700 hover:bg-rose-800 rounded-lg transition-colors cursor-pointer"
             >
               {editingOrder ? 'Simpan Perubahan' : 'Simpan Pesanan'}
             </button>

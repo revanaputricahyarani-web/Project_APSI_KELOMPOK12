@@ -1,9 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signOut, User } from 'firebase/auth';
+import { useCallback, useMemo, useState } from 'react';
 import { AppShell } from './components/AppShell';
 import { DashboardView } from './components/DashboardView';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { LoginScreen } from './components/LoginScreen';
 import { OrderFormModal } from './components/OrderFormModal';
 import { OrdersView } from './components/OrdersView';
 import { RecipeFormModal } from './components/RecipeFormModal';
@@ -11,17 +9,15 @@ import { RecipesView } from './components/RecipesView';
 import { ScheduleFormModal } from './components/ScheduleFormModal';
 import { ScheduleView } from './components/ScheduleView';
 import { ShoppingListView } from './components/ShoppingListView';
-import { auth } from './firebase';
 import { useBakeryStore } from './hooks/useBakeryStore';
 import { NavTab, Order, ProductionSchedule, Recipe } from './types/bakery';
 
-function AuthenticatedApp({ user }: { user: User }) {
+function BakeryApp() {
   const {
     orders,
     recipes,
     schedules,
     checkedIngredients,
-    dataLoading,
     addOrder,
     updateOrder,
     updateOrderStatus,
@@ -34,7 +30,7 @@ function AuthenticatedApp({ user }: { user: User }) {
     toggleIngredientChecked,
     resetShoppingChecks,
     resetDemoData,
-  } = useBakeryStore(user);
+  } = useBakeryStore();
 
   const [activeTab, setActiveTab] = useState<NavTab>('ringkasan');
 
@@ -123,91 +119,71 @@ function AuthenticatedApp({ user }: { user: User }) {
     setRecipeModalOpen(true);
   }, []);
 
-  const handleLogout = useCallback(async () => {
-    await signOut(auth);
-  }, []);
-
   return (
     <AppShell
       activeTab={activeTab}
       onSelectTab={setActiveTab}
       onQuickAddOrder={handleOpenAddOrder}
       onResetDemo={resetDemoData}
-      onLogout={handleLogout}
-      userDisplayName={user.displayName || 'Pemilik Usaha'}
-      userEmail={user.email || ''}
       unscheduledCount={unscheduledCount}
     >
-      {dataLoading ? (
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-24 bg-white border border-slate-200 rounded-xl animate-pulse" />
-            ))}
-          </div>
-          <div className="h-48 bg-white border border-slate-200 rounded-xl animate-pulse" />
-        </div>
-      ) : (
-        <>
-          {activeTab === 'ringkasan' && (
-            <DashboardView
-              orders={orders}
-              recipes={recipes}
-              schedules={schedules}
-              checkedIngredients={checkedIngredients}
-              onNavigate={setActiveTab}
-              onScheduleOrder={(orderId) => handleOpenScheduleModal(orderId, null)}
-              onOpenRecipe={handleOpenRecipeDetail}
-            />
-          )}
+      {activeTab === 'ringkasan' && (
+        <DashboardView
+          orders={orders}
+          recipes={recipes}
+          schedules={schedules}
+          checkedIngredients={checkedIngredients}
+          onNavigate={setActiveTab}
+          onScheduleOrder={(orderId) => handleOpenScheduleModal(orderId, null)}
+          onOpenRecipe={handleOpenRecipeDetail}
+        />
+      )}
 
-          {activeTab === 'pesanan' && (
-            <OrdersView
-              orders={orders}
-              recipes={recipes}
-              schedules={schedules}
-              onAddOrder={handleOpenAddOrder}
-              onEditOrder={handleOpenEditOrder}
-              onDeleteOrder={deleteOrder}
-              onChangeStatus={updateOrderStatus}
-              onScheduleOrder={(orderId) => handleOpenScheduleModal(orderId, null)}
-              onOpenRecipe={handleOpenRecipeDetail}
-            />
-          )}
+      {activeTab === 'pesanan' && (
+        <OrdersView
+          orders={orders}
+          recipes={recipes}
+          schedules={schedules}
+          onAddOrder={handleOpenAddOrder}
+          onEditOrder={handleOpenEditOrder}
+          onDeleteOrder={deleteOrder}
+          onChangeStatus={updateOrderStatus}
+          onScheduleOrder={(orderId) => handleOpenScheduleModal(orderId, null)}
+          onOpenRecipe={handleOpenRecipeDetail}
+        />
+      )}
 
-          {activeTab === 'resep' && (
-            <RecipesView
-              recipes={recipes}
-              initialSelectedRecipeId={selectedRecipeIdForDetail}
-              onClearInitialSelected={() => setSelectedRecipeIdForDetail(null)}
-              onAddRecipe={handleOpenAddRecipe}
-              onEditRecipe={handleOpenEditRecipe}
-              onDeleteRecipe={deleteRecipe}
-            />
-          )}
+      {activeTab === 'resep' && (
+        <RecipesView
+          recipes={recipes}
+          initialSelectedRecipeId={selectedRecipeIdForDetail}
+          onClearInitialSelected={() => setSelectedRecipeIdForDetail(null)}
+          onAddRecipe={handleOpenAddRecipe}
+          onEditRecipe={handleOpenEditRecipe}
+          onDeleteRecipe={deleteRecipe}
+        />
+      )}
 
-          {activeTab === 'jadwal' && (
-            <ScheduleView
-              orders={orders}
-              recipes={recipes}
-              schedules={schedules}
-              onOpenScheduleModal={handleOpenScheduleModal}
-              onDeleteSchedule={deleteSchedule}
-              onUpdateOrderStatus={updateOrderStatus}
-            />
-          )}
+      {activeTab === 'jadwal' && (
+        <ScheduleView
+          orders={orders}
+          recipes={recipes}
+          schedules={schedules}
+          onOpenScheduleModal={handleOpenScheduleModal}
+          onDeleteSchedule={deleteSchedule}
+          onUpdateOrderStatus={updateOrderStatus}
+        />
+      )}
 
-          {activeTab === 'belanja' && (
-            <ShoppingListView
-              orders={orders}
-              recipes={recipes}
-              checkedIngredients={checkedIngredients}
-              onToggleChecked={toggleIngredientChecked}
-              onResetChecks={resetShoppingChecks}
-              onCreateMissingRecipe={handleCreateMissingRecipe}
-            />
-          )}
-        </>
+      {activeTab === 'belanja' && (
+        <ShoppingListView
+          orders={orders}
+          recipes={recipes}
+          checkedIngredients={checkedIngredients}
+          onToggleChecked={toggleIngredientChecked}
+          onResetChecks={resetShoppingChecks}
+          onCreateMissingRecipe={handleCreateMissingRecipe}
+        />
       )}
 
       {/* Modals */}
@@ -242,28 +218,9 @@ function AuthenticatedApp({ user }: { user: User }) {
 }
 
 export default function App() {
-  const [user, setUser] = useState<User | null>(null);
-  const [authLoading, setAuthLoading] = useState(true);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setAuthLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
-
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <div className="text-sm text-slate-600 font-medium">Memeriksa sesi masuk...</div>
-      </div>
-    );
-  }
-
   return (
     <ErrorBoundary>
-      {user ? <AuthenticatedApp user={user} /> : <LoginScreen />}
+      <BakeryApp />
     </ErrorBoundary>
   );
 }

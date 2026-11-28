@@ -157,21 +157,21 @@ export function ScheduleFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-50 bg-stone-950/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="schedule-modal-title"
     >
-      <div className="bg-white w-full sm:max-w-xl rounded-t-xl sm:rounded-xl border border-slate-200 max-h-[92vh] flex flex-col">
-        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-          <h2 id="schedule-modal-title" className="text-base font-semibold text-slate-900">
+      <div className="bg-white w-full sm:max-w-xl rounded-t-xl sm:rounded-xl border border-stone-200 max-h-[92vh] flex flex-col">
+        <div className="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+          <h2 id="schedule-modal-title" className="text-base font-semibold text-stone-900">
             {editingSchedule ? 'Ubah Jadwal Produksi' : 'Tetapkan Jadwal Produksi'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup form jadwal"
-            className="p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100 cursor-pointer"
+            className="p-2 text-stone-500 hover:text-stone-900 rounded-lg hover:bg-stone-100 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -179,14 +179,14 @@ export function ScheduleFormModal({
 
         <form onSubmit={handleSubmit} className="p-5 space-y-5 overflow-y-auto">
           {selectableOrders.length === 0 ? (
-            <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-600">
+            <div className="p-4 rounded-lg bg-stone-50 border border-stone-200 text-sm text-stone-600">
               Semua pesanan aktif sudah memiliki jadwal produksi.
             </div>
           ) : (
             <>
               {/* Select Order */}
               <div>
-                <label htmlFor="sch-order" className="block text-sm font-medium text-slate-700 mb-1">
+                <label htmlFor="sch-order" className="block text-sm font-medium text-stone-700 mb-1">
                   Pilih Pesanan
                 </label>
                 <select
@@ -200,7 +200,7 @@ export function ScheduleFormModal({
                     const nextOrder = orders.find((o) => o.id === nextId);
                     if (nextOrder) setDate(nextOrder.deliveryDate);
                   }}
-                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-teal-700 disabled:bg-slate-100"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-stone-300 bg-white focus:outline-none focus:border-rose-700 focus:ring-2 focus:ring-rose-700/20 disabled:bg-stone-100"
                 >
                   {selectableOrders.map((ord) => (
                     <option key={ord.id} value={ord.id}>
@@ -213,7 +213,7 @@ export function ScheduleFormModal({
               {/* Date & Time Inputs */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
-                  <label htmlFor="sch-date" className="block text-sm font-medium text-slate-700 mb-1">
+                  <label htmlFor="sch-date" className="block text-sm font-medium text-stone-700 mb-1">
                     Tanggal Produksi
                   </label>
                   <input
@@ -221,11 +221,11 @@ export function ScheduleFormModal({
                     type="date"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full px-3 py-2.5 text-sm font-mono tabular-nums rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-teal-700"
+                    className="w-full px-3 py-2.5 text-sm font-mono tabular-nums rounded-lg border border-stone-300 bg-white focus:outline-none focus:border-rose-700 focus:ring-2 focus:ring-rose-700/20"
                   />
                 </div>
                 <div>
-                  <label htmlFor="sch-start" className="block text-sm font-medium text-slate-700 mb-1">
+                  <label htmlFor="sch-start" className="block text-sm font-medium text-stone-700 mb-1">
                     Waktu Mulai
                   </label>
                   <input
@@ -236,11 +236,11 @@ export function ScheduleFormModal({
                       setStartTime(e.target.value);
                       setManualEndTime(false);
                     }}
-                    className="w-full px-3 py-2.5 text-sm font-mono tabular-nums rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-teal-700"
+                    className="w-full px-3 py-2.5 text-sm font-mono tabular-nums rounded-lg border border-stone-300 bg-white focus:outline-none focus:border-rose-700 focus:ring-2 focus:ring-rose-700/20"
                   />
                 </div>
                 <div>
-                  <label htmlFor="sch-end" className="block text-sm font-medium text-slate-700 mb-1">
+                  <label htmlFor="sch-end" className="block text-sm font-medium text-stone-700 mb-1">
                     Target Selesai
                   </label>
                   <input
@@ -251,7 +251,7 @@ export function ScheduleFormModal({
                       setEndTime(e.target.value);
                       setManualEndTime(true);
                     }}
-                    className="w-full px-3 py-2.5 text-sm font-mono tabular-nums rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-teal-700"
+                    className="w-full px-3 py-2.5 text-sm font-mono tabular-nums rounded-lg border border-stone-300 bg-white focus:outline-none focus:border-rose-700 focus:ring-2 focus:ring-rose-700/20"
                   />
                 </div>
               </div>
@@ -318,15 +318,15 @@ export function ScheduleFormModal({
 
               {/* Step Breakdown Preview (UC-04 Main Flow 4) */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs text-slate-600">
-                  <span className="font-semibold text-slate-800">
+                <div className="flex items-center justify-between text-xs text-stone-600">
+                  <span className="font-semibold text-stone-800">
                     Rincian Tahap Pembuatan ({selectedRecipe ? selectedRecipe.name : 'Estimasi Umum'})
                   </span>
                   <span className="font-mono tabular-nums">
                     Total {formatDuration(getRecipeTotalMinutes(selectedRecipe))}
                   </span>
                 </div>
-                <div className="border border-slate-200 rounded-lg divide-y divide-slate-100">
+                <div className="border border-stone-200 rounded-lg divide-y divide-stone-100">
                   {stepIntervals.map((item, idx) => (
                     <div
                       key={item.step.id}
@@ -335,7 +335,7 @@ export function ScheduleFormModal({
                       }`}
                     >
                       <div className="min-w-0">
-                        <span className="font-medium text-slate-900">
+                        <span className="font-medium text-stone-900">
                           {idx + 1}. {item.step.title}
                         </span>
                         {item.step.cannotMultitask && (
@@ -344,7 +344,7 @@ export function ScheduleFormModal({
                           </span>
                         )}
                       </div>
-                      <span className="font-mono tabular-nums text-slate-600 shrink-0">
+                      <span className="font-mono tabular-nums text-stone-600 shrink-0">
                         {item.startTime}–{item.endTime} ({item.step.durationMinutes}m)
                       </span>
                     </div>
@@ -353,7 +353,7 @@ export function ScheduleFormModal({
               </div>
 
               <div>
-                <label htmlFor="sch-note" className="block text-sm font-medium text-slate-700 mb-1">
+                <label htmlFor="sch-note" className="block text-sm font-medium text-stone-700 mb-1">
                   Catatan Jadwal (Opsional)
                 </label>
                 <input
@@ -362,24 +362,24 @@ export function ScheduleFormModal({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Contoh: Oven dipakai bergantian setelah pie susu"
-                  className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-teal-700"
+                  className="w-full px-3.5 py-2 text-sm rounded-lg border border-stone-300 bg-white focus:outline-none focus:border-rose-700 focus:ring-2 focus:ring-rose-700/20"
                 />
               </div>
             </>
           )}
 
-          <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-200">
+          <div className="pt-2 flex items-center justify-end gap-3 border-t border-stone-200">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
+              className="px-4 py-2.5 text-sm font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 rounded-lg cursor-pointer"
             >
               Batal
             </button>
             {selectableOrders.length > 0 && (
               <button
                 type="submit"
-                className="px-5 py-2.5 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg cursor-pointer"
+                className="px-5 py-2.5 text-sm font-medium text-white bg-rose-700 hover:bg-rose-800 rounded-lg cursor-pointer"
               >
                 {conflicts.length > 0 ? 'Tetap Simpan Jadwal' : 'Simpan Jadwal'}
               </button>

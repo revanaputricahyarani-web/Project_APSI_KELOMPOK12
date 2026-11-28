@@ -2,14 +2,18 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Check,
+  ClipboardCheck,
   Copy,
+  PackageCheck,
   Plus,
   RotateCcw,
+  ShoppingBasket,
 } from 'lucide-react';
 import { getLocalDateString } from '../data/seedData';
 import { Order, Recipe } from '../types/bakery';
 import { formatDateIndo } from '../utils/scheduling';
 import { calculateShoppingList, formatAmount } from '../utils/shopping';
+import { CakeThumbnail } from './CakeThumbnail';
 
 interface ShoppingListViewProps {
   orders: Order[];
@@ -107,9 +111,9 @@ export function ShoppingListView({
   return (
     <div className="space-y-5">
       {/* Period Selector & Order Picker (UC-05 Main Flow 2-3) */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-4">
+      <div className="bg-white border border-stone-200 rounded-xl p-4 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-full sm:w-fit overflow-x-auto">
+          <div className="flex items-center gap-1 p-1 bg-stone-100 rounded-lg w-full sm:w-fit overflow-x-auto">
             {[
               { id: 'active', label: 'Semua Pesanan Aktif' },
               { id: 'today', label: 'Serah Hari Ini' },
@@ -122,8 +126,8 @@ export function ShoppingListView({
                 onClick={() => setPeriodMode(tab.id as PeriodMode)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   periodMode === tab.id
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-rose-800 shadow-sm'
+                    : 'text-stone-600 hover:text-stone-900'
                 }`}
               >
                 {tab.label}
@@ -136,7 +140,7 @@ export function ShoppingListView({
               type="button"
               onClick={handleCopyList}
               disabled={items.length === 0}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 rounded-lg cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 disabled:opacity-40 rounded-lg cursor-pointer whitespace-nowrap"
             >
               <Copy className="w-3.5 h-3.5" />
               <span>{copiedNotice ? 'Tersalin!' : 'Salin Daftar'}</span>
@@ -145,7 +149,7 @@ export function ShoppingListView({
               type="button"
               onClick={onResetChecks}
               disabled={checkedCount === 0}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 rounded-lg cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 disabled:opacity-40 rounded-lg cursor-pointer whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset Centang</span>
@@ -154,36 +158,42 @@ export function ShoppingListView({
         </div>
 
         {periodMode === 'manual' && (
-          <div className="pt-2 border-t border-slate-100 space-y-2">
-            <p className="text-xs font-medium text-slate-700">
+          <div className="pt-2 border-t border-stone-100 space-y-2">
+            <p className="text-xs font-medium text-stone-700">
               Centang pesanan yang akan dibelanjakan bahannya:
             </p>
             {activeOrders.length === 0 ? (
-              <p className="text-xs text-slate-500">Tidak ada pesanan aktif.</p>
+              <p className="text-xs text-stone-500">Tidak ada pesanan aktif.</p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 {activeOrders.map((ord) => {
                   const isChecked = manualSelectedIds.includes(ord.id);
+                  const linkedRecipe = recipes.find((r) => r.id === ord.recipeId);
                   return (
                     <label
                       key={ord.id}
-                      className={`flex items-start gap-2.5 p-2.5 rounded-lg border text-xs cursor-pointer transition-colors ${
+                      className={`flex items-center gap-2.5 p-2.5 rounded-lg border text-xs cursor-pointer transition-colors ${
                         isChecked
-                          ? 'border-teal-600 bg-teal-50/50'
-                          : 'border-slate-200 bg-white hover:bg-slate-50'
+                          ? 'border-emerald-600 bg-emerald-50/50'
+                          : 'border-stone-200 bg-white hover:bg-stone-50'
                       }`}
                     >
                       <input
                         type="checkbox"
                         checked={isChecked}
                         onChange={() => toggleManualOrder(ord.id)}
-                        className="mt-0.5 w-4 h-4 rounded border-slate-300 text-teal-700 focus:ring-teal-700"
+                        className="w-4 h-4 rounded border-stone-300 text-emerald-700 focus:ring-emerald-700 shrink-0"
+                      />
+                      <CakeThumbnail
+                        cakeName={ord.cakeName}
+                        category={linkedRecipe?.category}
+                        className="w-8 h-8 rounded-md border border-stone-200"
                       />
                       <div className="min-w-0">
-                        <div className="font-semibold text-slate-900 truncate">
+                        <div className="font-semibold text-stone-900 truncate">
                           {ord.cakeName} ({ord.quantity} pcs)
                         </div>
-                        <div className="text-slate-500 truncate">
+                        <div className="text-stone-500 truncate">
                           {ord.customerName} · {formatDateIndo(ord.deliveryDate)}
                         </div>
                       </div>
@@ -227,34 +237,43 @@ export function ShoppingListView({
       )}
 
       {/* Summary Bar */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-sm font-semibold text-slate-900">
-              Rekapitulasi Kebutuhan Bahan ({items.length} bahan)
-            </h2>
-            <p className="text-xs text-slate-500">
-              Dihitung dari <span className="font-mono tabular-nums">{selectedOrders.length}</span> pesanan terpilih
-            </p>
+      <div className="bg-white border border-stone-200 rounded-xl overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-stone-200 bg-emerald-50/40 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-3">
+            <span className="w-8 h-8 rounded-lg bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+              <ShoppingBasket className="w-4 h-4" />
+            </span>
+            <div>
+              <h2 className="text-sm font-semibold text-stone-900">
+                Rekapitulasi Kebutuhan Bahan ({items.length} bahan)
+              </h2>
+              <p className="text-xs text-stone-500">
+                Dihitung dari <span className="font-mono tabular-nums">{selectedOrders.length}</span> pesanan terpilih
+              </p>
+            </div>
           </div>
           {items.length > 0 && (
-            <div className="text-xs font-medium text-slate-700 font-mono tabular-nums">
-              {checkedCount} / {items.length} sudah dibeli
+            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg font-mono tabular-nums">
+              <PackageCheck className="w-3.5 h-3.5 text-emerald-700" />
+              <span>{checkedCount} / {items.length} sudah dibeli</span>
             </div>
           )}
         </div>
 
         {items.length === 0 ? (
           <div className="p-10 text-center">
-            <p className="text-base font-semibold text-slate-900">
+            <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-3">
+              <ClipboardCheck className="w-6 h-6" />
+            </div>
+            <p className="text-base font-semibold text-stone-900">
               Belum ada daftar belanja
             </p>
-            <p className="text-sm text-slate-500 mt-1">
+            <p className="text-sm text-stone-500 mt-1">
               Tidak ada pesanan dengan resep lengkap pada pilihan periode ini.
             </p>
           </div>
         ) : (
-          <ul className="divide-y divide-slate-200">
+          <ul className="divide-y divide-stone-200">
             {items.map((item) => {
               const checkKey = `${scopePrefix}::${item.key}`;
               const isBought = Boolean(checkedIngredients[checkKey]);
@@ -265,15 +284,15 @@ export function ShoppingListView({
                     type="button"
                     onClick={() => onToggleChecked(checkKey)}
                     className={`w-full text-left px-5 py-3.5 flex items-center justify-between gap-4 transition-colors cursor-pointer min-h-[56px] ${
-                      isBought ? 'bg-slate-50/80' : 'hover:bg-slate-50'
+                      isBought ? 'bg-stone-50/80' : 'hover:bg-stone-50'
                     }`}
                   >
                     <div className="flex items-start gap-3.5 min-w-0">
                       <span
                         className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors ${
                           isBought
-                            ? 'bg-teal-700 border-teal-700 text-white'
-                            : 'bg-white border-slate-300 text-transparent'
+                            ? 'bg-emerald-600 border-emerald-600 text-white'
+                            : 'bg-white border-stone-300 text-transparent'
                         }`}
                       >
                         <Check className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -281,12 +300,12 @@ export function ShoppingListView({
                       <div className="min-w-0">
                         <p
                           className={`text-sm font-medium ${
-                            isBought ? 'line-through text-slate-400' : 'text-slate-900'
+                            isBought ? 'line-through text-stone-400' : 'text-stone-900'
                           }`}
                         >
                           {item.name}
                         </p>
-                        <p className="text-xs text-slate-500 mt-0.5 truncate">
+                        <p className="text-xs text-stone-500 mt-0.5 truncate">
                           Untuk:{' '}
                           {item.sources
                             .map((s) => `${s.cakeName} (${formatAmount(s.amount)} ${item.unit})`)
@@ -298,12 +317,12 @@ export function ShoppingListView({
                     <div className="text-right shrink-0">
                       <span
                         className={`text-sm font-mono tabular-nums font-semibold ${
-                          isBought ? 'line-through text-slate-400' : 'text-slate-900'
+                          isBought ? 'line-through text-stone-400' : 'text-stone-900'
                         }`}
                       >
                         {formatAmount(item.totalAmount)} {item.unit}
                       </span>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-[11px] text-stone-500">
                         {isBought ? 'Sudah dibeli' : 'Belum dibeli'}
                       </div>
                     </div>
