@@ -254,10 +254,6 @@ export function useBakeryStore() {
     }));
   }, []);
 
-  const resetDemoData = useCallback(() => {
-    setState(createSeedState());
-  }, []);
-
   return {
     orders: state.orders,
     recipes: state.recipes,
@@ -275,6 +271,5 @@ export function useBakeryStore() {
     deleteSchedule,
     toggleIngredientChecked,
     resetShoppingChecks,
-    resetDemoData,
   };
 }

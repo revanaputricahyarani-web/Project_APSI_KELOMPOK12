@@ -6,7 +6,6 @@ import {
   ClipboardList,
   LayoutDashboard,
   Plus,
-  RotateCcw,
   ShoppingBasket,
 } from 'lucide-react';
 import { NavTab } from '../types/bakery';
@@ -15,7 +14,6 @@ interface AppShellProps {
   activeTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
   onQuickAddOrder: () => void;
-  onResetDemo: () => void;
   unscheduledCount: number;
   children: React.ReactNode;
 }
@@ -55,7 +53,6 @@ export function AppShell({
   activeTab,
   onSelectTab,
   onQuickAddOrder,
-  onResetDemo,
   unscheduledCount,
   children,
 }: AppShellProps) {
@@ -106,17 +103,6 @@ export function AppShell({
             );
           })}
         </nav>
-
-        <div className="p-4 border-t border-stone-800">
-          <button
-            type="button"
-            onClick={onResetDemo}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-stone-200 bg-stone-800 hover:bg-stone-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <RotateCcw className="w-3.5 h-3.5 shrink-0" />
-            <span>Reset Data Contoh</span>
-          </button>
-        </div>
       </aside>
 
       {/* Main Column */}

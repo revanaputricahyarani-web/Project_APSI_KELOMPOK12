@@ -29,7 +29,6 @@ function BakeryApp() {
     deleteSchedule,
     toggleIngredientChecked,
     resetShoppingChecks,
-    resetDemoData,
   } = useBakeryStore();
 
   const [activeTab, setActiveTab] = useState<NavTab>('ringkasan');
@@ -124,7 +123,6 @@ function BakeryApp() {
       activeTab={activeTab}
       onSelectTab={setActiveTab}
       onQuickAddOrder={handleOpenAddOrder}
-      onResetDemo={resetDemoData}
       unscheduledCount={unscheduledCount}
     >
       {activeTab === 'ringkasan' && (
