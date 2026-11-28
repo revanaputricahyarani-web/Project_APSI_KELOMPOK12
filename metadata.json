@@ -1,0 +1,6 @@
+{
+  "name": "Dapur Bu Ratna — Manajemen Pesanan & Produksi Kue",
+  "description": "Sistem pencatatan pesanan, pengelolaan resep digital, penjadwalan produksi anti-bentrok, dan rekap belanja bahan baku untuk usaha kue Ibu Ratna Dewi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

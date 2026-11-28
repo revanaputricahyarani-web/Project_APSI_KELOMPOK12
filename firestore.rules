@@ -1,0 +1,225 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidTimeStr(t) {
+      return t is string && t.size() == 5 && t.matches('^[0-9]{2}:[0-9]{2}$');
+    }
+
+    // Entity Validation Blueprints
+    function isValidPrivateProfile(data, userId) {
+      return data.keys().hasAll(['ownerId', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'email', 'displayName', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data, userId) {
+      return data.keys().hasAll(['ownerId', 'customerName', 'source', 'cakeName', 'quantity', 'deliveryDate', 'deliveryTime', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'customerName', 'contactOrNote', 'source', 'recipeId', 'cakeName', 'quantity', 'deliveryDate', 'deliveryTime', 'status', 'createdAt', 'updatedAt'])
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120
+        && (!('contactOrNote' in data) || (data.contactOrNote is string && data.contactOrNote.size() <= 500))
+        && data.source in ['WhatsApp', 'Datang Langsung', 'Titipan Warung']
+        && (!('recipeId' in data) || (data.recipeId is string && data.recipeId.size() <= 128))
+        && data.cakeName is string && data.cakeName.size() >= 1 && data.cakeName.size() <= 120
+        && data.quantity is int && data.quantity >= 1 && data.quantity <= 100000
+        && isValidDateStr(data.deliveryDate)
+        && isValidTimeStr(data.deliveryTime)
+        && data.status in ['Menunggu', 'Diproses', 'Selesai']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRecipe(data, userId) {
+      return data.keys().hasAll(['ownerId', 'name', 'category', 'yieldPcs', 'ingredients', 'steps', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'category', 'yieldPcs', 'ingredients', 'steps', 'notes', 'createdAt', 'updatedAt'])
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.category in ['Kue Basah', 'Kue Kering', 'Kue Bolu']
+        && data.yieldPcs is int && data.yieldPcs >= 1 && data.yieldPcs <= 10000
+        && data.ingredients is list && data.ingredients.size() >= 1 && data.ingredients.size() <= 50
+        && data.ingredients[0] is map
+        && data.steps is list && data.steps.size() >= 1 && data.steps.size() <= 30
+        && data.steps[0] is map
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSchedule(data, userId) {
+      return data.keys().hasAll(['ownerId', 'orderId', 'date', 'startTime', 'endTime', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'orderId', 'date', 'startTime', 'endTime', 'notes', 'createdAt', 'updatedAt'])
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.orderId)
+        && isValidDateStr(data.date)
+        && isValidTimeStr(data.startTime)
+        && isValidTimeStr(data.endTime)
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidShoppingChecklist(data, userId) {
+      return data.keys().hasAll(['ownerId', 'checkedKeys', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'checkedKeys', 'updatedAt'])
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.checkedKeys is list && data.checkedKeys.size() <= 200
+        && (data.checkedKeys.size() == 0 || data.checkedKeys[0] is string)
+        && data.updatedAt is timestamp;
+    }
+
+    // Collection: /users/{userId}/private/{profileId} (PII isolated strictly to owner)
+    match /users/{userId}/private/{profileId} {
+      allow get: if isValidId(userId) && isValidId(profileId) && isOwner(userId);
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && profileId == 'profile'
+        && isValidPrivateProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && profileId == 'profile'
+        && isValidPrivateProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'photoURL', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Collection: /users/{userId}/orders/{orderId}
+    match /users/{userId}/orders/{orderId} {
+      allow get: if isValidId(userId) && isValidId(orderId) && isOwner(userId);
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(orderId)
+        && isValidOrder(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(orderId)
+        && isValidOrder(incoming(), userId)
+        && existing().status != 'Selesai'
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['customerName', 'contactOrNote', 'source', 'recipeId', 'cakeName', 'quantity', 'deliveryDate', 'deliveryTime', 'status', 'updatedAt'])
+        );
+      allow delete: if isValidId(userId) && isValidId(orderId) && isOwner(userId);
+    }
+
+    // Collection: /users/{userId}/recipes/{recipeId}
+    match /users/{userId}/recipes/{recipeId} {
+      allow get: if isValidId(userId) && isValidId(recipeId) && isOwner(userId);
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(recipeId)
+        && isValidRecipe(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(recipeId)
+        && isValidRecipe(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'yieldPcs', 'ingredients', 'steps', 'notes', 'updatedAt']);
+      allow delete: if isValidId(userId) && isValidId(recipeId) && isOwner(userId);
+    }
+
+    // Collection: /users/{userId}/schedules/{scheduleId}
+    match /users/{userId}/schedules/{scheduleId} {
+      allow get: if isValidId(userId) && isValidId(scheduleId) && isOwner(userId);
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(scheduleId)
+        && isValidSchedule(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(userId)/orders/$(incoming().orderId));
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(scheduleId)
+        && isValidSchedule(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().orderId == existing().orderId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'startTime', 'endTime', 'notes', 'updatedAt']);
+      allow delete: if isValidId(userId) && isValidId(scheduleId) && isOwner(userId);
+    }
+
+    // Collection: /users/{userId}/shopping/{checklistId}
+    match /users/{userId}/shopping/{checklistId} {
+      allow get: if isValidId(userId) && isValidId(checklistId) && isOwner(userId);
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(checklistId)
+        && isValidShoppingChecklist(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidId(checklistId)
+        && isValidShoppingChecklist(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['checkedKeys', 'updatedAt']);
+      allow delete: if isValidId(userId) && isValidId(checklistId) && isOwner(userId);
+    }
+  }
+}
